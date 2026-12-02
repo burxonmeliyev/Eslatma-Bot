@@ -222,6 +222,17 @@ async def handle_flow_callback(
 
     action = callback_data.action
     value = callback_data.value
+    expected_states = {
+        "type": ReminderCreation.choosing_type.state,
+        "date": ReminderCreation.choosing_date.state,
+        "weekday": ReminderCreation.choosing_weekday.state,
+        "time": ReminderCreation.choosing_time.state,
+        "save": ReminderCreation.confirming.state,
+        "cancel": ReminderCreation.confirming.state,
+    }
+    if action not in expected_states or await state.get_state() != expected_states[action]:
+        return
+
     if action == "type":
         if value == "once":
             await state.update_data(repeat_type=None)
