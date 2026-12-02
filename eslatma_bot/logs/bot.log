@@ -1,0 +1,18 @@
+2026-12-02 14:43:56,849 INFO apscheduler.scheduler: Scheduler started
+2026-12-02 14:43:56,850 INFO apscheduler.scheduler: Added job "send_reminder" to job store "default"
+2026-12-02 14:43:56,850 INFO aiogram.dispatcher: Start polling
+2026-12-02 14:43:57,187 INFO aiogram.dispatcher: Run polling for bot @unutmabot_uz_bot id=9053278182 - 'Eslatma'
+2026-12-02 14:44:23,455 INFO aiogram.event: Update id=409444188 is handled. Duration 361 ms by bot id=9053278182
+2026-12-02 14:44:26,674 INFO aiogram.event: Update id=409444189 is handled. Duration 153 ms by bot id=9053278182
+2026-12-02 14:44:29,943 INFO aiogram.event: Update id=409444190 is not handled. Duration 15 ms by bot id=9053278182
+2026-12-02 14:44:37,530 INFO aiogram.event: Update id=409444191 is handled. Duration 562 ms by bot id=9053278182
+2026-12-02 14:44:39,601 INFO aiogram.event: Update id=409444192 is handled. Duration 243 ms by bot id=9053278182
+2026-12-02 14:44:44,315 INFO aiogram.event: Update id=409444193 is handled. Duration 1571 ms by bot id=9053278182
+2026-12-02 14:44:54,146 INFO aiogram.event: Update id=409444194 is handled. Duration 254 ms by bot id=9053278182
+2026-12-02 14:44:57,002 INFO apscheduler.scheduler: Added job "send_reminder" to job store "default"
+2026-12-02 14:44:57,128 INFO aiogram.event: Update id=409444195 is handled. Duration 251 ms by bot id=9053278182
+2026-12-02 14:45:00,002 INFO apscheduler.scheduler: Removed job r2
+2026-12-02 14:45:00,003 INFO apscheduler.executors.default: Running job "send_reminder (trigger: date[2026-12-02 14:45:00 +05], next run at: 2026-12-02 14:45:00 +05)" (scheduled at 2026-12-02 14:45:00+05:00)
+2026-12-02 14:45:00,142 INFO apscheduler.executors.default: Job "send_reminder (trigger: date[2026-12-02 14:45:00 +05], next run at: 2026-12-02 14:45:00 +05)" executed successfully
+2026-12-02 14:45:05,880 INFO apscheduler.scheduler: Added job "send_reminder" to job store "default"
+2026-12-02 14:45:06,000 INFO aiogram.event: Update id=409444196 is handled. Duration 245 ms by bot id=9053278182
