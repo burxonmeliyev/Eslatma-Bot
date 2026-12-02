@@ -25,10 +25,24 @@ class Database:
                 chat_id INTEGER NOT NULL,
                 text TEXT NOT NULL,
                 run_at TEXT NOT NULL,
-                done INTEGER NOT NULL DEFAULT 0
+                done INTEGER NOT NULL DEFAULT 0,
+                repeat_type TEXT,
+                repeat_day INTEGER,
+                repeat_time TEXT
             )
             """
         )
+        cursor = await self.connection.execute("PRAGMA table_info(reminders)")
+        columns = {row["name"] for row in await cursor.fetchall()}
+        for column, definition in (
+            ("repeat_type", "TEXT"),
+            ("repeat_day", "INTEGER"),
+            ("repeat_time", "TEXT"),
+        ):
+            if column not in columns:
+                await self.connection.execute(
+                    f"ALTER TABLE reminders ADD COLUMN {column} {definition}"
+                )
         await self.connection.commit()
 
     async def close(self) -> None:

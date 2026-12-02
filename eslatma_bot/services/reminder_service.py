@@ -1,5 +1,6 @@
 from datetime import datetime
 from typing import Iterable
+from zoneinfo import ZoneInfo
 
 from aiogram import Bot
 from aiosqlite import Row
@@ -7,16 +8,38 @@ from aiosqlite import Row
 from db.database import db
 from db.models import Reminder
 from services.scheduler import schedule_reminder
+from config import TZ
+from utils.time_parser import RepeatRule
 
 
 class ReminderService:
-    async def add(self, chat_id: int, text: str, run_at: datetime) -> Reminder:
+    async def add(
+        self,
+        chat_id: int,
+        text: str,
+        run_at: datetime | None,
+        repeat_rule: RepeatRule | None = None,
+    ) -> Reminder:
         if db.connection is None:
             raise RuntimeError("Ma'lumotlar bazasi ulanishi mavjud emas")
 
+        if run_at is None:
+            run_at = datetime.now(ZoneInfo(TZ))
+
         cursor = await db.connection.execute(
-            "INSERT INTO reminders (chat_id, text, run_at, done) VALUES (?, ?, ?, 0)",
-            (chat_id, text, run_at.isoformat()),
+            """
+            INSERT INTO reminders (
+                chat_id, text, run_at, done, repeat_type, repeat_day, repeat_time
+            ) VALUES (?, ?, ?, 0, ?, ?, ?)
+            """,
+            (
+                chat_id,
+                text,
+                run_at.isoformat(),
+                repeat_rule.repeat_type if repeat_rule else None,
+                repeat_rule.repeat_day if repeat_rule else None,
+                repeat_rule.repeat_time if repeat_rule else None,
+            ),
         )
         await db.connection.commit()
 
@@ -26,6 +49,9 @@ class ReminderService:
             text=text,
             run_at=run_at,
             done=False,
+            repeat_type=repeat_rule.repeat_type if repeat_rule else None,
+            repeat_day=repeat_rule.repeat_day if repeat_rule else None,
+            repeat_time=repeat_rule.repeat_time if repeat_rule else None,
         )
 
     async def list(self, chat_id: int) -> list[Reminder]:
@@ -34,7 +60,8 @@ class ReminderService:
 
         cursor = await db.connection.execute(
             """
-            SELECT id, chat_id, text, run_at, done
+            SELECT id, chat_id, text, run_at, done,
+                   repeat_type, repeat_day, repeat_time
             FROM reminders
             WHERE chat_id = ? AND done = 0
             ORDER BY run_at
@@ -74,7 +101,8 @@ class ReminderService:
 
         cursor = await db.connection.execute(
             """
-            SELECT id, chat_id, text, run_at, done
+            SELECT id, chat_id, text, run_at, done,
+                   repeat_type, repeat_day, repeat_time
             FROM reminders
             WHERE done = 0
             """
@@ -89,6 +117,9 @@ class ReminderService:
                 chat_id=reminder.chat_id,
                 text=reminder.text,
                 run_at=reminder.run_at,
+                repeat_type=reminder.repeat_type,
+                repeat_day=reminder.repeat_day,
+                repeat_time=reminder.repeat_time,
             )
 
     async def _row_to_reminder(self, row: Row) -> Reminder:
@@ -98,6 +129,9 @@ class ReminderService:
             text=row["text"],
             run_at=datetime.fromisoformat(row["run_at"]),
             done=bool(row["done"]),
+            repeat_type=row["repeat_type"],
+            repeat_day=row["repeat_day"],
+            repeat_time=row["repeat_time"],
         )
 
 
