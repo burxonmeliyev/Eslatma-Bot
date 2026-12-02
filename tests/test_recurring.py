@@ -70,7 +70,7 @@ def test_monthly_recurring(
         "har dushanba 12:60 yig'ilish",
         "har hafta yakshanba 24:00 dam",
         "har oy 32 10:00 to'lov",
-        "har kuni matnsiz",
+        "har kuni ",
     ],
 )
 def test_invalid_recurring_returns_none(text: str) -> None:
