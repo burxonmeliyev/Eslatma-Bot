@@ -257,24 +257,30 @@ class AdminService:
         return output.getvalue().encode("utf-8-sig")
 
     async def broadcast(self, bot: Bot, text: str) -> BroadcastReport:
-        users = await self.list_users(offset=0, limit=2_147_483_647)
+        connection = self.database.connection
+        if connection is None:
+            raise RuntimeError("Ma'lumotlar bazasi ulanishi mavjud emas")
+        cursor = await connection.execute(
+            "SELECT user_id FROM users WHERE is_blocked = 0 ORDER BY joined_at"
+        )
+        user_ids = [row["user_id"] for row in await cursor.fetchall()]
         sent = 0
         blocked = 0
         errors = 0
 
-        for index, user in enumerate(users):
+        for index, user_id in enumerate(user_ids):
             try:
-                await bot.send_message(chat_id=user.user_id, text=text)
+                await bot.send_message(chat_id=user_id, text=text)
                 sent += 1
             except TelegramForbiddenError:
                 blocked += 1
-                await self.set_user_blocked(user.user_id, True)
-                logger.info("Xabar yuborib bo'lmadi, foydalanuvchi blokladi: %s", user.user_id)
+                await self.set_user_blocked(user_id, True)
+                logger.info("Xabar yuborib bo'lmadi, foydalanuvchi blokladi: %s", user_id)
             except Exception:
                 errors += 1
-                logger.exception("Ommaviy xabar yuborishda xatolik: %s", user.user_id)
+                logger.exception("Ommaviy xabar yuborishda xatolik: %s", user_id)
 
-            if index + 1 < len(users):
+            if index + 1 < len(user_ids):
                 await asyncio.sleep(1 / 25)
 
         return BroadcastReport(sent=sent, blocked=blocked, errors=errors)

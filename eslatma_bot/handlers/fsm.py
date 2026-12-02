@@ -7,7 +7,7 @@ from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import CallbackQuery, Message
 
-from config import TZ
+from config import DEVELOPER_NAME, TZ
 from db.models import Reminder
 from keyboards.inline import (
     ReminderDeliveryCallback,
@@ -148,7 +148,7 @@ async def menu_help(message: Message) -> None:
     await message.answer(
         "Eslatma yaratish uchun «➕ Yangi eslatma» tugmasini bosing.\n"
         "Buyruqlar: /add, /list, /del, /menu, /cancel\n"
-        "👨‍💻 Dasturchi: Meliyev Burxon",
+        f"👨‍💻 Dasturchi: {DEVELOPER_NAME}",
         reply_markup=await main_menu_keyboard(),
     )
 
