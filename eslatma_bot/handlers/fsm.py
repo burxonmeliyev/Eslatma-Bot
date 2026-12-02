@@ -147,7 +147,8 @@ async def open_reminder_list(message: Message) -> None:
 async def menu_help(message: Message) -> None:
     await message.answer(
         "Eslatma yaratish uchun «➕ Yangi eslatma» tugmasini bosing.\n"
-        "Buyruqlar: /add, /list, /del, /menu, /cancel",
+        "Buyruqlar: /add, /list, /del, /menu, /cancel\n"
+        "👨‍💻 Dasturchi: Meliyev Burxon",
         reply_markup=await main_menu_keyboard(),
     )
 

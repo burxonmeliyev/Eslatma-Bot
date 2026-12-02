@@ -25,13 +25,110 @@ class ReminderDeliveryCallback(CallbackData, prefix="delivery"):
     reminder_id: int
 
 
+class AdminCallback(CallbackData, prefix="admin"):
+    action: str
+    page: int = 0
+    target_id: int = 0
+
+
 async def main_menu_keyboard() -> ReplyKeyboardMarkup:
     return ReplyKeyboardMarkup(
         keyboard=[
             [KeyboardButton(text="➕ Yangi eslatma")],
-            [KeyboardButton(text="📋 Eslatmalarim"), KeyboardButton(text="ℹ️ Yordam")],
+            [KeyboardButton(text="📋 Eslatmalarim")],
+            [KeyboardButton(text="ℹ️ Yordam"), KeyboardButton(text="ℹ️ Bot haqida")],
         ],
         resize_keyboard=True,
+    )
+
+
+async def admin_panel_keyboard() -> InlineKeyboardMarkup:
+    buttons = (
+        ("📊 Statistika", "stats"),
+        ("📣 Xabar yuborish", "broadcast"),
+        ("👥 Foydalanuvchilar", "users"),
+        ("🔍 Foydalanuvchi qidirish", "search"),
+        ("🚫 Bloklash / Blokdan chiqarish", "block"),
+        ("📤 Eksport", "export"),
+    )
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(
+                    text=label,
+                    callback_data=AdminCallback(action=action).pack(),
+                )
+            ]
+            for label, action in buttons
+        ]
+    )
+
+
+async def broadcast_confirmation_keyboard() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(
+                    text="✅ Yuborish",
+                    callback_data=AdminCallback(action="broadcast_send").pack(),
+                ),
+                InlineKeyboardButton(
+                    text="❌ Bekor",
+                    callback_data=AdminCallback(action="broadcast_cancel").pack(),
+                ),
+            ]
+        ]
+    )
+
+
+async def admin_users_keyboard(
+    page: int,
+    has_previous: bool,
+    has_next: bool,
+) -> InlineKeyboardMarkup:
+    navigation: list[InlineKeyboardButton] = []
+    if has_previous:
+        navigation.append(
+            InlineKeyboardButton(
+                text="◀️",
+                callback_data=AdminCallback(action="users", page=page - 1).pack(),
+            )
+        )
+    if has_next:
+        navigation.append(
+            InlineKeyboardButton(
+                text="▶️",
+                callback_data=AdminCallback(action="users", page=page + 1).pack(),
+            )
+        )
+    rows = [navigation] if navigation else []
+    rows.append(
+        [
+            InlineKeyboardButton(
+                text="🏠 Admin paneli",
+                callback_data=AdminCallback(action="panel").pack(),
+            )
+        ]
+    )
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+async def admin_user_actions_keyboard(
+    user_id: int,
+    is_blocked: bool,
+) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(
+                    text="✅ Blokdan chiqarish" if is_blocked else "🚫 Bloklash",
+                    callback_data=AdminCallback(
+                        action="toggle_block",
+                        target_id=user_id,
+                    ).pack(),
+                )
+            ]
+        ]
     )
 
 

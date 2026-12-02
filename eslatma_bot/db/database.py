@@ -43,6 +43,18 @@ class Database:
                 await self.connection.execute(
                     f"ALTER TABLE reminders ADD COLUMN {column} {definition}"
                 )
+        await self.connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS users (
+                user_id INTEGER PRIMARY KEY,
+                username TEXT,
+                first_name TEXT,
+                joined_at TEXT NOT NULL,
+                last_active TEXT NOT NULL,
+                is_blocked INTEGER NOT NULL DEFAULT 0
+            )
+            """
+        )
         await self.connection.commit()
 
     async def close(self) -> None:
