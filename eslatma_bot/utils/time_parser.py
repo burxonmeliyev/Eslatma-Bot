@@ -1,6 +1,6 @@
 import re
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 from config import TZ
@@ -11,6 +11,60 @@ class RepeatRule:
     repeat_type: str
     repeat_day: int | None
     repeat_time: str
+
+
+def parse_calendar_date(text: str, now: datetime) -> date | None:
+    source = text.strip()
+    try:
+        return date.fromisoformat(source)
+    except ValueError:
+        pass
+
+    if not re.fullmatch(r"\d{1,2}\.\d{1,2}", source):
+        return None
+    try:
+        return datetime.strptime(
+            f"{source}.{now.year}",
+            "%d.%m.%Y",
+        ).date()
+    except ValueError:
+        return None
+
+
+def parse_clock_time(text: str) -> str | None:
+    if not re.fullmatch(r"\d{1,2}:\d{2}", text.strip()):
+        return None
+    try:
+        parsed = datetime.strptime(text.strip(), "%H:%M").time()
+    except ValueError:
+        return None
+    return parsed.strftime("%H:%M")
+
+
+def parse_month_day(text: str) -> int | None:
+    source = text.strip()
+    if not re.fullmatch(r"\d{1,2}", source):
+        return None
+    day = int(source)
+    if not 1 <= day <= 31:
+        return None
+    return day
+
+
+def build_local_datetime(date_text: str, time_text: str) -> datetime | None:
+    parsed_time = parse_clock_time(time_text)
+    if parsed_time is None:
+        return None
+    try:
+        parsed_date = date.fromisoformat(date_text)
+    except ValueError:
+        return None
+    hour, minute = map(int, parsed_time.split(":"))
+    return datetime.combine(
+        parsed_date,
+        time(hour, minute),
+        tzinfo=ZoneInfo(TZ),
+    )
 
 
 _WEEKDAYS = {

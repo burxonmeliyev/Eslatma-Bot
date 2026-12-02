@@ -74,6 +74,24 @@ class ReminderService:
             reminders.append(await self._row_to_reminder(row))
         return reminders
 
+    async def get(self, reminder_id: int, chat_id: int) -> Reminder | None:
+        if db.connection is None:
+            raise RuntimeError("Ma'lumotlar bazasi ulanishi mavjud emas")
+
+        cursor = await db.connection.execute(
+            """
+            SELECT id, chat_id, text, run_at, done,
+                   repeat_type, repeat_day, repeat_time
+            FROM reminders
+            WHERE id = ? AND chat_id = ?
+            """,
+            (reminder_id, chat_id),
+        )
+        row = await cursor.fetchone()
+        if row is None:
+            return None
+        return await self._row_to_reminder(row)
+
     async def delete(self, reminder_id: int, chat_id: int) -> bool:
         if db.connection is None:
             raise RuntimeError("Ma'lumotlar bazasi ulanishi mavjud emas")

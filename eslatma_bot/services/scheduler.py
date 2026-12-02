@@ -1,4 +1,6 @@
 from datetime import datetime
+from datetime import timedelta
+from uuid import uuid4
 from zoneinfo import ZoneInfo
 
 from aiogram import Bot
@@ -8,6 +10,7 @@ from apscheduler.triggers.cron import CronTrigger
 from apscheduler.triggers.date import DateTrigger
 
 from config import TZ
+from keyboards.inline import reminder_delivery_keyboard
 
 
 scheduler = AsyncIOScheduler(timezone=ZoneInfo(TZ))
@@ -79,10 +82,40 @@ async def schedule_reminder(
 
 
 async def remove_reminder_job(reminder_id: int) -> None:
-    try:
-        scheduler.remove_job(f"r{reminder_id}")
-    except JobLookupError:
-        pass
+    related_jobs = [
+        job.id
+        for job in scheduler.get_jobs()
+        if job.id == f"r{reminder_id}" or job.kwargs.get("rid") == reminder_id
+    ]
+    for job_id in related_jobs:
+        try:
+            scheduler.remove_job(job_id)
+        except JobLookupError:
+            continue
+
+
+async def schedule_snooze(
+    bot: Bot,
+    reminder_id: int,
+    chat_id: int,
+    text: str,
+    delay_minutes: int,
+    repeat_type: str | None,
+) -> None:
+    run_at = datetime.now(ZoneInfo(TZ)) + timedelta(minutes=delay_minutes)
+    scheduler.add_job(
+        send_reminder,
+        trigger=DateTrigger(run_date=run_at),
+        id=f"s{reminder_id}-{uuid4().hex}",
+        replace_existing=False,
+        kwargs={
+            "rid": reminder_id,
+            "chat_id": chat_id,
+            "text": text,
+            "bot": bot,
+            "repeat_type": repeat_type,
+        },
+    )
 
 
 async def send_reminder(
@@ -92,7 +125,11 @@ async def send_reminder(
     bot: Bot,
     repeat_type: str | None = None,
 ) -> None:
-    await bot.send_message(chat_id=chat_id, text=f"Eslatma:\n{text}")
+    await bot.send_message(
+        chat_id=chat_id,
+        text=f"Eslatma:\n{text}",
+        reply_markup=await reminder_delivery_keyboard(rid),
+    )
 
     if repeat_type is None:
         from services.reminder_service import reminder_service
